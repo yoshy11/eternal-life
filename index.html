@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17251e">
+<title>ETERNAL LIFE — Prototipo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><div><span class="sigil">✦</span><strong>ETERNAL LIFE</strong><small>Un mundo, infinitas vidas</small></div><div id="clock">Día 1 · 08:00</div></header>
+<main>
+<section class="game-wrap">
+  <canvas id="world" width="960" height="600" aria-label="Mundo de Eternal Life"></canvas>
+  <div class="controls"><span>WASD / Flechas: moverte</span><span>E: hablar o interactuar</span><span>Espacio: usar magia</span></div>
+</section>
+<aside class="panel">
+  <section class="card"><h2>Tu vida</h2><div class="hero"><div class="portrait">✧</div><div><strong id="playerName">Aventurero</strong><small id="age">Edad: 18 años</small></div></div><p class="muted">Poder de nacimiento</p><strong id="power">Descubriendo...</strong></section>
+  <section class="card"><h2>Estado</h2><div class="stat"><label>Salud</label><div class="meter"><i id="healthBar"></i></div><b id="healthVal">100</b></div><div class="stat"><label>Energía</label><div class="meter"><i id="energyBar"></i></div><b id="energyVal">100</b></div><div class="stat"><label>Experiencia</label><div class="meter"><i id="xpBar"></i></div><b id="xpVal">0</b></div></section>
+  <section class="card"><h2>Acciones</h2><button id="rest">Descansar 2 horas</button><button id="explore">Explorar (1 hora)</button><button id="magic">Practicar magia</button></section>
+  <section class="card"><h2>Diario</h2><div id="log" aria-live="polite">Has llegado a Villaverde. Tu historia comienza hoy.</div></section>
+</aside>
+</main>
+<script src="game.js"></script>
+</body></html>
