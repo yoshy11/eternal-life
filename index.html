@@ -1,25 +1,7 @@
 <!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#17231d"><title>ETERNAL LIFE</title><link rel="stylesheet" href="style.css">
-</head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#111820"><title>ETERNAL LIFE</title><link rel="stylesheet" href="style.css"></head>
 <body>
 <header class="topbar"><div class="brand"><span>✦</span><div><strong>ETERNAL LIFE</strong><small>El comienzo de una vida</small></div></div><div class="day" id="clock">Día 1 · 08:00</div></header>
-<main>
-  <section class="game">
-    <div class="scene"><canvas id="world" width="1152" height="768" aria-label="Interior de la casa"></canvas><div class="room-name" id="roomName">Habitación</div></div>
-    <div class="touch-controls">
-      <div class="joystick-area"><div id="joystick" class="joystick"><div class="stick"></div></div><span> MOVER </span></div>
-      <div class="magic-controls"><small>PODER MÁGICO</small><button id="magic1" class="magic">✦<span>MAGIA</span></button><button id="magic2" class="magic secondary">✧<span>HABILIDAD</span></button></div>
-    </div>
-    <div class="keyboard-hint">También puedes moverte con WASD o las flechas. Pulsa ESPACIO para usar magia.</div>
-  </section>
-  <aside class="side">
-    <section class="card"><h2>Tu personaje</h2><div class="person"><div class="portrait">✦</div><div><b>Protagonista</b><small>18 años · En casa</small></div></div><div class="muted">Poder con el que naciste</div><strong class="power" id="power">—</strong></section>
-    <section class="card"><h2>Estado</h2><div class="meterline"><span>Salud</span><b id="healthText">100</b><i><em id="healthBar"></em></i></div><div class="meterline"><span>Energía</span><b id="energyText">100</b><i><em id="energyBar"></em></i></div></section>
-    <section class="card note"><h2>Tu hogar</h2><p>Una casa pequeña y humilde. Aquí comienza tu historia.</p><p id="message">Muévete libremente y explora cada habitación.</p></section>
-  </aside>
-</main>
-<script src="game.js"></script>
-</body></html>
+<main><section class="game"><div class="scene"><canvas id="world" width="720" height="1280" aria-label="Casa de ETERNAL LIFE"></canvas><div class="room-name" id="roomName">Tu casa</div><div class="power-hud">PODER <b id="power">Aleatorio</b></div></div>
+<div class="touch-controls"><div class="joystick-area"><div id="joystick" class="joystick"><div class="stick"></div></div><span>MOVER</span></div><div class="magic-controls"><button id="magic1" class="magic">✦<span>MAGIA</span></button><button id="magic2" class="magic secondary">✧<span>HABILIDAD</span></button></div></div></section></main>
+<script src="game.js"></script></body></html>
