@@ -1,7 +1,25 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#111820"><title>ETERNAL LIFE</title><link rel="stylesheet" href="style.css"></head>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17251f">
+<title>ETERNAL LIFE</title><link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header class="topbar"><div class="brand"><span>✦</span><div><strong>ETERNAL LIFE</strong><small>El comienzo de una vida</small></div></div><div class="day" id="clock">Día 1 · 08:00</div></header>
-<main><section class="game"><div class="scene"><canvas id="world" width="720" height="1280" aria-label="Casa de ETERNAL LIFE"></canvas><div class="room-name" id="roomName">Tu casa</div><div class="power-hud">PODER <b id="power">Aleatorio</b></div></div>
-<div class="touch-controls"><div class="joystick-area"><div id="joystick" class="joystick"><div class="stick"></div></div><span>MOVER</span></div><div class="magic-controls"><button id="magic1" class="magic">✦<span>MAGIA</span></button><button id="magic2" class="magic secondary">✧<span>HABILIDAD</span></button></div></div></section></main>
-<script src="game.js"></script></body></html>
+<header class="hud">
+ <div class="brand"><span class="sigil">✦</span><div><b>ETERNAL LIFE</b><small>Una vida por descubrir</small></div></div>
+ <div class="day"><span id="weather">☀</span><b id="clock">Día 1 · 07:30</b></div>
+</header>
+<div class="location"><span>⌂</span><b id="roomLabel">Tu casa</b></div>
+<div class="power"><small>PODER DE NACIMIENTO</small><b id="powerName">???</b></div>
+<main id="game">
+ <canvas id="world" width="720" height="1280" aria-label="Interior de la casa en ETERNAL LIFE"></canvas>
+ <div class="controls">
+  <div class="move-area"><div id="stickBase" class="stick-base"><div id="stickKnob" class="stick-knob"></div><i class="up"></i><i class="down"></i><i class="left"></i><i class="right"></i></div><small>MOVERSE</small></div>
+  <div class="actions"><button id="spell" class="spell"><span>✦</span><small>MAGIA</small></button><button id="skill" class="skill"><span>✧</span><small>HABILIDAD</small></button></div>
+ </div>
+ <div id="toast" class="toast"></div>
+</main>
+<script src="game.js"></script>
+</body></html>
