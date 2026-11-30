@@ -17,37 +17,80 @@ function table(x,y,w,h){box(x+5,y+8,w,h,'#0005');box(x,y,w,h,'#65402b');box(x+5,
 function plant(x,y){box(x+8,y+20,24,20,'#9b5935');box(x+5,y+17,30,5,'#d7a16b');box(x+12,y+3,8,18,'#39774a');box(x+4,y+7,13,10,'#4e9955');box(x+20,y,13,13,'#70a94f');box(x+21,y+10,12,12,'#327044')}
 function lamp(x,y){box(x+8,y+15,5,20,'#65412b');box(x+2,y+4,18,13,'#f6d887');box(x+5,y+7,12,8,'#fff0b0')}
 function sofa(x,y){box(x+5,y+8,170,72,'#0006');box(x,y,170,72,'#302d3c');box(x+8,y+7,154,58,'#596278');box(x+14,y+12,65,47,'#738097');box(x+88,y+12,65,47,'#68768e');box(x+80,y+9,7,55,'#363849')}
+// Kenney Roguelike Indoor: atlas CC0, 16x16 con margen de 1px.
+const indoorAtlas=new Image();
+indoorAtlas.src='https://raw.githubusercontent.com/Two-Weeks-Team/openClawWorld/main/packages/client/public/assets/kenney/interior/interior_tilemap.png';
+let atlasReady=false;
+indoorAtlas.onload=()=>{atlasReady=true};
+function tile(col,row,x,y,w=32,h=32){
+ if(!atlasReady)return;
+ X.drawImage(indoorAtlas,col*17,row*17,16,16,x,y,w,h);
+}
+function tilePatch(col,row,cols,rows,x,y,w,h){
+ if(!atlasReady)return;
+ X.drawImage(indoorAtlas,col*17,row*17,cols*17-1,rows*17-1,x,y,w,h);
+}
+function tiledFloor(x,y,w,h,kind){
+ const sets={wood:[0,12],stone:[0,13],blue:[0,14]};
+ const [c,r]=sets[kind]||sets.wood;
+ for(let yy=y;yy<y+h;yy+=32)for(let xx=x;xx<x+w;xx+=32)tile(c,r,xx,yy,32,32);
+ // warm seam lines and edge skirting
+ box(x,y,w,7,'#4a3028');box(x,y+h-7,w,7,'#4a3028');
+}
+function wallRun(x,y,w,h){
+ box(x+5,y+8,w,h,'#100d0b99');box(x,y,w,h,'#67452f');
+ box(x+4,y+4,w-8,h-8,'#c9aa7d');box(x+4,y+4,w-8,5,'#ead4a7');
+ box(x+4,y+h-8,w-8,4,'#7a4e35');
+}
 function drawHouse(){
- box(0,0,W,H,'#24452f');
- for(let i=0;i<110;i++){let x=(i*83)%720,y=(i*157)%1280;box(x,y,5,4,i%3?'#32613b':'#477444');if(i%4===0)box(x+2,y-4,3,3,'#e6a0a7')}
- // trees, shrubs, path outside
- for(let [x,y] of [[20,210],[675,250],[20,1130],[680,1120],[90,70],[630,70],[280,1210]]){box(x+5,y+18,25,22,'#48382a');box(x,y,37,25,'#17442e');box(x+5,y-7,28,22,'#28613b');box(x+12,y-10,13,13,'#44824b')}
- // stone entrance path and grass trim
- for(let yy=1180;yy<1280;yy+=38){box(305,yy,110,32,'#887f69');box(311,yy+4,46,24,'#a69b80');box(363,yy+4,45,24,'#9a9078')}
- // room blocks five-room plan
- room(40,145,310,310,'#966044');room(370,145,310,310,'#668da0');room(40,505,310,275,'#9b704d');room(370,505,310,425,'#a16b48');room(370,955,310,255,'#956e51');
- // bedroom player
- rug(78,340,150,82,'#344e79');bed(88,195,135,220,'#344f83');cabinet(255,190,65,90);lamp(275,200);plant(55,165);box(110,165,100,8,'#593c2e');box(118,170,84,35,'#4b86aa');box(122,174,76,27,'#6fc4df');
- // bathroom fixtures
- for(let yy=165;yy<440;yy+=42)for(let xx=390;xx<660;xx+=42){box(xx,yy,38,38,'#86b1b9');box(xx+2,yy+2,34,34,'#6b9ba9')}
- box(405,190,100,130,'#e0e2d8');box(411,196,88,118,'#9fc2c5');box(420,205,70,100,'#80aeb8');box(545,190,85,55,'#e4ded1');box(552,197,71,41,'#9db7b4');box(565,285,65,54,'#ddd9cb');box(572,292,51,39,'#9ab5b4');box(560,365,75,55,'#e7dfd0');box(569,373,58,39,'#9cbab6');box(595,420,18,5,'#a6b8b4');plant(638,365);
- // kitchen
- box(67,545,112,175,'#70432f');box(73,551,100,55,'#d2d0c5');box(80,558,86,42,'#41484a');for(let x of [92,135])for(let y of [568,588]){box(x,y,13,8,'#24282b');box(x+3,y+2,7,4,'#aeb2aa')}
- box(192,545,128,82,'#805033');box(198,551,116,70,'#d4d0c1');box(206,560,45,52,'#9cb9b5');box(260,560,45,52,'#9cb9b5');cabinet(205,645,105,105);box(212,653,90,38,'#b47a4d');box(212,700,90,43,'#a66b42');box(253,665,5,7,'#f2d18c');box(253,711,5,7,'#f2d18c');
- // living room
- rug(410,730,245,180,'#8b3f50');sofa(465,560);table(500,765,115,68);plant(630,525);lamp(620,575);box(625,665,38,82,'#352b2a');box(631,671,26,67,'#1e2933');
- // parents bedroom
- rug(405,1010,235,170,'#8b3f50');bed(430,1015,165,155,'#a94f43');cabinet(610,985,48,180);lamp(618,1000);plant(625,1150);
- // walls with open doorway gaps
- box(350,145,12,105,'#5d4032');box(350,315,12,140,'#5d4032');
- box(40,455,115,12,'#5d4032');box(245,455,105,12,'#5d4032');
- box(370,455,95,12,'#5d4032');box(550,455,130,12,'#5d4032');
- box(350,505,12,95,'#5d4032');box(350,700,12,80,'#5d4032');
- box(370,930,100,12,'#5d4032');box(550,930,130,12,'#5d4032');
- // door leaves and hinges
- door(350,255,true);door(350,610,true);door(155,455,false);door(465,455,false);door(470,930,false);
- // outer foundation and warm outlines
- box(28,130,664,14,'#4a3029');box(28,130,14,1090,'#4a3029');box(678,130,14,1090,'#4a3029');box(28,1210,664,14,'#4a3029');box(35,135,650,4,'#d2a06b');
+ // fondo y jardín que rodea la casa
+ box(0,0,W,H,'#294a32');
+ for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=32){box(x,y,30,30,((x/32+y/32)|0)%2?'#315b3b':'#386844')}
+ for(let [x,y] of [[20,210],[675,250],[20,1130],[680,1120],[90,70],[630,70],[280,1210]]){
+  tilePatch(0,0,2,2,x,y,54,54);
+ }
+ // cinco habitaciones, cada una con su suelo y zócalos
+ tiledFloor(48,157,294,286,'wood');
+ tiledFloor(378,157,294,286,'stone');
+ tiledFloor(48,517,294,246,'wood');
+ tiledFloor(378,517,294,396,'wood');
+ tiledFloor(378,967,294,226,'wood');
+ // paredes exteriores y divisiones con huecos para puertas
+ wallRun(28,130,664,18);wallRun(28,130,18,1090);wallRun(674,130,18,1090);wallRun(28,1210,664,18);
+ wallRun(350,148,14,104);wallRun(350,322,14,126);
+ wallRun(350,517,14,82);wallRun(350,704,14,59);
+ wallRun(48,448,105,14);wallRun(244,448,106,14);
+ wallRun(378,448,88,14);wallRun(554,448,118,14);
+ wallRun(378,913,92,14);wallRun(550,913,122,14);
+ // dormitorio protagonista: cama, mesita, armario, alfombra y lámpara
+ tilePatch(0,0,4,4,88,198,144,176);
+ tilePatch(0,4,3,3,246,190,82,82);
+ tilePatch(3,0,3,2,90,362,112,70);
+ tilePatch(10,12,3,3,245,332,80,80);
+ // baño: mosaico, bañera, lavabo e inodoro
+ for(let yy=164;yy<438;yy+=32)for(let xx=386;xx<658;xx+=32)tile(0,13,xx,yy,32,32);
+ tilePatch(17,12,3,3,398,190,94,94);
+ tilePatch(20,12,2,3,548,190,64,94);
+ tilePatch(22,12,2,2,552,326,64,64);
+ // cocina: encimera, fregadero, fogones y módulos inferiores
+ tilePatch(0,15,4,3,65,548,128,96);
+ tilePatch(4,15,4,3,192,548,128,96);
+ tilePatch(8,15,4,3,190,656,128,96);
+ tilePatch(12,15,3,3,68,656,96,96);
+ // sala: alfombra, sofá, mesa auxiliar, estantería y decoración
+ tilePatch(0,8,5,3,408,704,160,96);
+ tilePatch(5,8,5,3,464,548,160,96);
+ tilePatch(10,8,3,3,498,772,96,96);
+ tilePatch(13,8,3,3,612,548,48,96);
+ // habitación del progenitor
+ tilePatch(0,0,4,4,420,1002,160,160);
+ tilePatch(4,0,3,4,602,986,72,128);
+ tilePatch(10,12,3,3,596,1120,72,72);
+ // marcos de puertas y umbral de entrada
+ door(350,255,true);door(350,610,true);door(155,448,false);door(466,448,false);door(470,913,false);
+ box(305,1215,110,18,'#8b6747');box(315,1218,90,10,'#d0ae79');
+ // detalles de luz cálida
+ X.save();X.globalAlpha=.12;box(82,174,150,230,'#ffe4a1');box(430,545,210,260,'#ffd28a');X.restore();
 }
 function door(x,y,v){box(x,y,v?14:72,v?72:14,'#39271f');box(x+3,y+3,v?8:66,v?66:8,'#a96e40');box(v?x+8:x+56,v?y+54:y+8,5,5,'#f0ca7c')}
 function drawPlayer(){let x=player.x,y=player.y,b=Math.sin(walk*12)*3,s=Math.sin(walk*15)*4;box(x-14,y+12,28,8,'#0006');box(x-11,y-3+s,9,16,'#49342c');box(x+3,y-3-s,9,16,'#49342c');box(x-14,y-27+b,28,29,'#345d8a');box(x-18,y-23+b,5,19,'#e5b38d');box(x+13,y-23+b,5,19,'#e5b38d');box(x-11,y-51+b,22,24,'#e9bd96');box(x-14,y-57+b,28,12,'#30201c');box(x-14,y-49+b,7,8,'#30201c');box(x+7,y-49+b,7,8,'#30201c');box(x-6,y-42+b,3,3,'#30201c');box(x+4,y-42+b,3,3,'#30201c');}
