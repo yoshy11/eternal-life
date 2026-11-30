@@ -1,44 +1,73 @@
-(() => {
+(()=>{'use strict';
 const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
-const tile=40, cols=24, rows=15;
-const player={x:11,y:8,health:100,energy:100,xp:0};
-const powers=['Llama astral','Raíces vivientes','Rayo azul','Sombra errante','Agua sanadora','Viento veloz'];
+ctx.imageSmoothingEnabled=false;
+const T=32,W=36,H=24;
+const player={x:17.5,y:17.5,r:0.25,speed:3.1,energy:100,health:100};
+const powers=['Llama astral','Raíces vivientes','Rayo azul','Sombra errante','Agua sanadora','Viento veloz','Cristal protector','Pulso eléctrico'];
 const power=powers[Math.floor(Math.random()*powers.length)];
-let minutes=480,day=1,nearby='',lastAction=0;
-const npcs=[{x:7,y:6,name:'Mara',line:'¡Bienvenido a Villaverde! Cada vida tiene su propio camino.'},{x:17,y:5,name:'Tobin',line:'Dicen que los poderes despiertan cuando uno se atreve a explorarlos.'},{x:15,y:11,name:'Elda',line:'El bosque guarda secretos. No todos son peligrosos.'}];
-const buildings=[{x:3,y:3,w:4,h:3,c:'#9c6545',roof:'#743f37'},{x:17,y:2,w:4,h:3,c:'#b28a58',roof:'#674b3c'},{x:4,y:10,w:4,h:3,c:'#b58c60',roof:'#79513e'}];
-const trees=[[1,1],[2,7],[5,1],[9,2],[12,2],[21,7],[22,8],[1,13],[10,12],[20,12],[22,13],[13,5],[9,9],[19,9]];
-function log(s){document.getElementById('log').textContent=s}
-function clock(){const h=String(Math.floor(minutes/60)%24).padStart(2,'0'),m=String(minutes%60).padStart(2,'0');document.getElementById('clock').textContent='Día '+day+' · '+h+':'+m}
-function advance(n){minutes+=n*60;while(minutes>=1440){minutes-=1440;day++;log('Ha comenzado un nuevo día. El mundo sigue su curso.')}clock()}
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x*tile,y*tile,w*tile,h*tile)}
+document.getElementById('power').textContent=power;
+let time=480,day=1,joy={x:0,y:0},keys={},last=performance.now(),messageTimer=0;
+const rooms=[
+ {name:'Habitación del protagonista',x:1,y:1,w:11,h:9,floor:'#967653',accent:'#76583e'},
+ {name:'Sala',x:13,y:1,w:10,h:9,floor:'#a17d58',accent:'#785b43'},
+ {name:'Cocina',x:25,y:1,w:10,h:9,floor:'#9a815e',accent:'#756247'},
+ {name:'Baño',x:1,y:13,w:11,h:9,floor:'#827f72',accent:'#626c69'},
+ {name:'Habitación de mamá o papá',x:25,y:13,w:10,h:9,floor:'#987956',accent:'#73563d'}
+];
+const obstacles=[
+{x:2,y:2,w:3,h:2},{x:8,y:2,w:2,h:1},{x:14,y:2,w:3,h:1},{x:18,y:4,w:4,h:2},
+{x:26,y:2,w:2,h:2},{x:31,y:2,w:3,h:1},{x:2,y:14,w:2,h:2},{x:6,y:18,w:3,h:1},{x:27,y:14,w:3,h:2},{x:32,y:18,w:2,h:2}
+];
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x*T),Math.round(y*T),Math.round(w*T),Math.round(h*T))}
+function pixel(x,y,w,h,c){box(x,y,w,h,c)}
+function floorRoom(r){box(r.x,r.y,r.w,r.h,r.floor);for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){if((x+y)%2===0)pixel(x+.03,y+.03,.92,.92,'#ffffff08');if(y===r.y||x===r.x)pixel(x,y,.98,.08,'#00000012')}}
+function wall(x,y,w,h){box(x,y,w,h,'#49372c');box(x,y,w,.22,'#80664c');box(x,y+h-.18,w,.18,'#33271f')}
+function bed(x,y,w=3,h=2){box(x+.08,y+.15,w,h,'#513b32');box(x+.18,y+.25,w-.2,h-.2,'#76504a');box(x+.25,y+.3,w-.35,.62,'#e0d4b4');box(x+.3,y+.35,.85,.5,'#d7c7a3');box(x+.25,y+1,w-.35,h-1.1,'#527b76');box(x+.2,y+h-.2,w-.25,.12,'#b79b70')}
+function cabinet(x,y,w=2){box(x,y,w,1.3,'#65452e');box(x+.08,y+.08,w-.16,1.12,'#a47748');box(x+.15,y+.2,w-.3,.08,'#d0a56a');box(x+w/2-.05,y+.55,.1,.1,'#e0c17c')}
+function table(x,y,w=2,h=1.5){box(x+.12,y+.12,w,h,'#503a2b');box(x,y,w,h,'#9b7048');box(x+.12,y+.12,w-.24,h-.24,'#bb8b59')}
+function sofa(x,y){box(x,y,3,1.4,'#4a3c34');box(x+.1,y+.1,2.8,1.2,'#627b66');box(x+.2,y+.2,1.2,.9,'#789078');box(x+1.6,y+.2,1.1,.9,'#789078')}
 function draw(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
- for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){rect(x,y,1,1,(x+y)%2?'#78a565':'#729d60')}
- // caminos
- rect(0,7,24,2,'#b7a078');rect(10,0,2,15,'#b7a078');
- // río y puente
- ctx.fillStyle='#4c9da1';ctx.fillRect(0,540,960,60);ctx.fillRect(440,0,80,600);
- ctx.fillStyle='#b69a6b';ctx.fillRect(440,250,80,100);
- // edificios
- buildings.forEach(b=>{rect(b.x,b.y,b.w,b.h,b.c);rect(b.x-0.15,b.y-0.25,b.w+0.3,.55,b.roof);rect(b.x+b.w/2-.4,b.y+b.h-1,0.8,1,'#49382d');});
- // árboles
- trees.forEach(([x,y])=>{ctx.fillStyle='#315b3c';ctx.beginPath();ctx.arc(x*tile+20,y*tile+19,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#477c48';ctx.beginPath();ctx.arc(x*tile+15,y*tile+13,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='#70533a';ctx.fillRect(x*tile+17,y*tile+25,6,12)});
- // flores
- for(let i=0;i<35;i++){let x=(i*37+13)%940,y=(i*61+29)%520;ctx.fillStyle=i%2?'#f0d58a':'#e5a6b2';ctx.fillRect(x,y,4,4)}
- // NPC
- npcs.forEach(n=>{ctx.fillStyle='#4b344c';ctx.fillRect(n.x*tile+10,n.y*tile+10,20,24);ctx.fillStyle='#e8bd91';ctx.fillRect(n.x*tile+12,n.y*tile+2,16,14);ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.fillText(n.name,n.x*tile-3,n.y*tile-4)});
- // player
- ctx.fillStyle='#293b68';ctx.fillRect(player.x*tile+9,player.y*tile+13,22,22);ctx.fillStyle='#efc59b';ctx.fillRect(player.x*tile+11,player.y*tile+3,18,15);ctx.fillStyle='#e8d58d';ctx.fillRect(player.x*tile+9,player.y*tile+1,22,6);
- if(nearby){ctx.fillStyle='#17251e';ctx.fillRect(12,canvas.height-38,canvas.width-24,28);ctx.fillStyle='#fff';ctx.font='16px sans-serif';ctx.fillText(nearby,22,canvas.height-19)}
+ ctx.clearRect(0,0,canvas.width,canvas.height);box(0,0,W,H,'#342a23');
+ rooms.forEach(r=>{floorRoom(r);wall(r.x,r.y,r.w,.25);wall(r.x,r.y+r.h-.25,r.w,.25);wall(r.x,r.y,.25,r.h);wall(r.x+r.w-.25,r.y,.25,r.h)});
+ // Muros interiores con puertas abiertas en los pasos
+ wall(12,1,.25,3.2);wall(12,5.5,.25,4.5);wall(24,1,.25,3.5);wall(24,5.8,.25,3.7);
+ wall(1,11.5,9.5,.25);wall(12.5,11.5,10.5,.25);wall(25,11.5,10,.25);
+ wall(12,13,.25,3);wall(12,17.2,.25,4.8);wall(24,13,.25,3);wall(24,17.2,.25,4.8);
+ // Detalles y muebles de cada espacio
+ bed(2.2,2.1,3.2,2.5);cabinet(8.4,2.2,2);table(7.7,6.3,2,1.4);box(2,6,2,1,'#775d42');
+ sofa(14.2,2.2);table(18,6.2,2.4,1.5);box(14,7.3,7,.12,'#d3b77b');
+ cabinet(26,2.1,2.3);cabinet(29,2.1,2.3);box(26,4.1,5,.35,'#c1a16b');box(27,4.5,1.3,1.2,'#51483b');box(31,4.5,1.3,1.2,'#51483b');table(28,6.5,3,1.6);
+ // Baño: bañera, lavabo, inodoro
+ box(2,14,4,2,'#587e83');box(2.15,14.15,3.7,1.7,'#a6c5c0');box(7,14,2,1.3,'#e1d8bf');box(7.3,14.3,1.4,.7,'#7ca6a4');box(3,18,1.2,1.3,'#ded7c6');box(3.2,18.2,.8,.9,'#9eb6b2');
+ // Habitación del progenitor
+ bed(27,14.2,3.5,2.7);cabinet(32,14.2,2);table(29,19,2,1.2);
+ // Alfombras, ventanas, puertas
+ box(15,5.1,5,1.1,'#8c5146');box(15.15,5.22,4.7,.8,'#b77c61');
+ for(const x of [3,17,29]){box(x,1.05,2,.14,'#4a3328');box(x+.12,1.18,1.76,.12,'#83a7a0')}
+ // Puertas visibles en los muros
+ for(const [x,y] of [[11.8,4],[23.8,4.5],[5,11.45],[17,11.45],[30,11.45],[11.8,15.5],[23.8,15.5]]){box(x,y,.42,.22,'#b78b54')}
+ // Luz suave en casa
+ const grd=ctx.createRadialGradient(player.x*T,player.y*T,40,player.x*T,player.y*T,360);grd.addColorStop(0,'#fff2c008');grd.addColorStop(1,'#17150e28');ctx.fillStyle=grd;ctx.fillRect(0,0,canvas.width,canvas.height);
+ // Protagonista pixel art
+ const px=player.x*T,py=player.y*T;box(player.x-.22,player.y+.02,.44,.18,'#00000033');pixel(player.x-.22,player.y-.38,.44,.34,'#3a302b');pixel(player.x-.18,player.y-.34,.36,.3,'#e5b98e');pixel(player.x-.2,player.y-.42,.4,.13,'#513b2e');pixel(player.x-.2,player.y-.06,.4,.35,'#425e86');pixel(player.x-.18,player.y+.28,.14,.16,'#4a3329');pixel(player.x+.04,player.y+.28,.14,.16,'#4a3329');pixel(player.x-.25,player.y-.03,.12,.23,'#e5b98e');pixel(player.x+.13,player.y-.03,.12,.23,'#e5b98e');
 }
-function update(){for(const [id,val] of [['health',player.health],['energy',player.energy],['xp',player.xp]]){document.getElementById(id+'Bar').style.width=Math.min(100,val)+'%';document.getElementById(id+'Val').textContent=Math.floor(val)}}
-function move(dx,dy){const nx=Math.max(0,Math.min(cols-1,player.x+dx)),ny=Math.max(0,Math.min(rows-1,player.y+dy));if(nx===player.x&&ny===player.y)return;player.x=nx;player.y=ny;player.energy=Math.max(0,player.energy-1);advance(3);nearby='';const n=npcs.find(a=>Math.abs(a.x-player.x)+Math.abs(a.y-player.y)<=1);if(n)nearby='E · Hablar con '+n.name;update();draw()}
-function interact(){const n=npcs.find(a=>Math.abs(a.x-player.x)+Math.abs(a.y-player.y)<=1);if(n){log(n.name+': “'+n.line+'”');player.xp+=5;update()}else log('Exploras los alrededores. El pueblo parece tranquilo. Acércate a un habitante para conversar.')}
-function magic(){if(player.energy<12){log('No tienes energía suficiente. Descansa un poco.');return}player.energy-=12;player.xp+=8;advance(15);log('Tu poder, '+power+', responde a tu voluntad. Has ganado experiencia practicándolo.');update();draw()}
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='w'||k==='arrowup')move(0,-1);if(k==='s'||k==='arrowdown')move(0,1);if(k==='a'||k==='arrowleft')move(-1,0);if(k==='d'||k==='arrowright')move(1,0);if(k==='e')interact();if(k===' ')magic()});
-document.getElementById('rest').onclick=()=>{player.energy=Math.min(100,player.energy+45);player.health=Math.min(100,player.health+10);advance(120);log('Has descansado durante dos horas. Recuperas energía y salud.');update();draw()};
-document.getElementById('explore').onclick=()=>{advance(60);player.xp+=3;log('Pasas una hora explorando Villaverde. Descubres nuevos rincones y ganas experiencia.');update();draw()};
-document.getElementById('magic').onclick=magic;
-document.getElementById('power').textContent=power;clock();update();draw();
+function roomAt(){return rooms.find(r=>player.x>=r.x&&player.x<r.x+r.w&&player.y>=r.y&&player.y<r.y+r.h)}
+function collide(x,y){if(x<1.35||y<1.35||x>34.65||y>22.65)return true;
+ // Collision with internal wall segments
+ const walls=[{x:12,y:1,w:.25,h:3.2},{x:12,y:5.5,w:.25,h:4.5},{x:24,y:1,w:.25,h:3.5},{x:24,y:5.8,w:.25,h:3.7},{x:1,y:11.5,w:9.5,h:.25},{x:12.5,y:11.5,w:10.5,h:.25},{x:25,y:11.5,w:10,h:.25},{x:12,y:13,w:.25,h:3},{x:12,y:17.2,w:.25,h:4.8},{x:24,y:13,w:.25,h:3},{x:24,y:17.2,w:.25,h:4.8}];
+ if(walls.some(o=>x>o.x-.25&&x<o.x+o.w+.25&&y>o.y-.25&&y<o.y+o.h+.25))return true;
+ return obstacles.some(o=>x>o.x-.35&&x<o.x+o.w+.35&&y>o.y-.35&&y<o.y+o.h+.35);
+}
+function setMessage(s){document.getElementById('message').textContent=s;messageTimer=4}
+function cast(which){if(player.energy<8){setMessage('Estás cansado. Necesitas descansar.');return}player.energy=Math.max(0,player.energy-8);const names={ 'Llama astral':'Una pequeña llama mágica ilumina la habitación.','Raíces vivientes':'Unas raíces verdes brotan y se desvanecen.','Rayo azul':'Un destello azul recorre el suelo.','Sombra errante':'Una sombra mágica se mueve a tus pies.','Agua sanadora':'Una esfera de agua brilla en tus manos.','Viento veloz':'Una ráfaga de viento agita la habitación.','Cristal protector':'Un escudo de cristal aparece a tu alrededor.','Pulso eléctrico':'Chispas mágicas iluminan el cuarto.'};setMessage(names[power]||'Tu poder mágico responde.');draw();updateUI()}
+function updateUI(){document.getElementById('healthText').textContent=player.health;document.getElementById('energyText').textContent=Math.round(player.energy);document.getElementById('healthBar').style.width=player.health+'%';document.getElementById('energyBar').style.width=player.energy+'%'}
+function updateClock(dt){time+=dt*1.5;while(time>=1440){time-=1440;day++}const h=String(Math.floor(time/60)).padStart(2,'0'),m=String(Math.floor(time%60)).padStart(2,'0');document.getElementById('clock').textContent='Día '+day+' · '+h+':'+m}
+function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;let dx=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}if(len>.08){const nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;if(!collide(nx,player.y))player.x=nx;if(!collide(player.x,ny))player.y=ny;player.energy=Math.max(0,player.energy-dt*.25);updateClock(dt)}else{player.energy=Math.min(100,player.energy+dt*.18)}if(messageTimer>0)messageTimer-=dt;const room=roomAt();document.getElementById('roomName').textContent=room?room.name:'Pasillo de la casa';updateUI();draw();requestAnimationFrame(loop)}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k===' ')cast(1)});document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+const joyEl=document.getElementById('joystick'),stick=joyEl.querySelector('.stick');let pointer=null;
+function joyStart(e){pointer=e.pointerId;joyEl.setPointerCapture(pointer);joyMove(e)}
+function joyMove(e){if(pointer!==e.pointerId)return;const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/(r.width*.34),dy=(e.clientY-cy)/(r.height*.34),l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;stick.style.transform='translate('+dx*25+'px,'+dy*25+'px)'}
+function joyEnd(e){if(pointer!==e.pointerId)return;pointer=null;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)'}
+joyEl.addEventListener('pointerdown',joyStart);joyEl.addEventListener('pointermove',joyMove);joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);document.getElementById('magic1').addEventListener('pointerdown',e=>{e.preventDefault();cast(1)});document.getElementById('magic2').addEventListener('pointerdown',e=>{e.preventDefault();cast(2)});
+updateUI();requestAnimationFrame(loop);
 })();
