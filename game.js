@@ -31,11 +31,22 @@ function tilePatch(col,row,cols,rows,x,y,w,h){
  X.drawImage(indoorAtlas,col*17,row*17,cols*17-1,rows*17-1,x,y,w,h);
 }
 function tiledFloor(x,y,w,h,kind){
- const sets={wood:[0,12],stone:[0,13],blue:[0,14]};
- const [c,r]=sets[kind]||sets.wood;
- for(let yy=y;yy<y+h;yy+=32)for(let xx=x;xx<x+w;xx+=32)tile(c,r,xx,yy,32,32);
- // warm seam lines and edge skirting
- box(x,y,w,7,'#4a3028');box(x,y+h-7,w,7,'#4a3028');
+ const stone=kind==='stone';
+ box(x,y,w,h,stone?'#b9b5a8':'#986b4a');
+ if(stone){
+  for(let yy=y;yy<y+h;yy+=32)for(let xx=x;xx<x+w;xx+=32){
+   box(xx+1,yy+1,30,30,'#b9b6aa');box(xx+2,yy+2,28,2,'#e3dfd0');
+   box(xx+2,yy+29,28,1,'#77766d');box(xx+29,yy+2,1,28,'#77766d');
+  }
+ }else{
+  for(let yy=y;yy<y+h;yy+=28){
+   box(x,yy,w,2,'#70472f');let shift=((Math.floor((yy-y)/28)%2)*34);
+   for(let xx=x+shift;xx<x+w;xx+=68){box(xx,yy+2,2,26,'#70472f');box(xx+3,yy+4,Math.min(60,x+w-xx-4),1,'#c28d60')}
+  }
+ }
+ // small hand-painted wear and warm edge trim
+ for(let i=0;i<Math.floor(w*h/3600);i++){let px=x+(i*47)%w,py=y+(i*71)%h;box(px,py,2,2,stone?'#a09d92':'#805338')}
+ box(x,y,w,6,'#4a3028');box(x,y+h-6,w,6,'#4a3028');
 }
 function wallRun(x,y,w,h){
  box(x+5,y+8,w,h,'#100d0b99');box(x,y,w,h,'#67452f');
