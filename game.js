@@ -53,55 +53,69 @@ function wallRun(x,y,w,h){
  box(x+4,y+4,w-8,h-8,'#c9aa7d');box(x+4,y+4,w-8,5,'#ead4a7');
  box(x+4,y+h-8,w-8,4,'#7a4e35');
 }
+function chair(x,y,angle=0){
+ X.save();X.translate(x,y);X.rotate(angle);
+ box(-13,-10,26,25,'#493023');box(-11,-8,22,20,'#98613b');
+ box(-13,-18,26,9,'#5d3928');box(-10,-16,20,5,'#bd8956');
+ box(-10,10,4,10,'#503323');box(6,10,4,10,'#503323');X.restore();
+}
+function dresser(x,y,w=68,h=72){
+ box(x+5,y+7,w,h,'#0005');box(x,y,w,h,'#68432d');box(x+5,y+5,w-10,h-10,'#b47a4a');
+ for(let yy=y+12;yy<y+h-10;yy+=22){box(x+9,yy,w-18,17,'#99613c');box(x+w/2-3,yy+6,6,5,'#e5c18a')}
+}
+function sink(x,y){box(x+4,y+6,55,38,'#0004');box(x,y,55,38,'#e6e0d1');box(x+5,y+5,45,27,'#9fbec0');box(x+23,y+10,9,8,'#d9e7e3');box(x+26,y+1,4,10,'#777e7a')}
+function toilet(x,y){box(x+5,y+5,40,42,'#0004');box(x+7,y+3,35,14,'#e8e4d9');box(x+10,y+14,29,29,'#f5f0e5');box(x+15,y+19,19,17,'#a9c7c7')}
+function counter(x,y,w){box(x+4,y+7,w,55,'#0005');box(x,y,w,48,'#70462f');box(x+4,y+4,w-8,12,'#d9d2bf');box(x+5,y+19,w-10,25,'#a86f43');for(let xx=x+12;xx<x+w-8;xx+=42){box(xx,y+21,2,20,'#70472f');box(xx+4,y+28,22,3,'#d7b17a')}}
 function drawHouse(){
- // fondo y jardín que rodea la casa
+ // Jardín exterior, sin objetos repetidos
  box(0,0,W,H,'#294a32');
- for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=32){box(x,y,30,30,((x/32+y/32)|0)%2?'#315b3b':'#386844')}
+ for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=32)box(x,y,30,30,((x/32+y/32)|0)%2?'#315b3b':'#386844');
  for(let [x,y] of [[20,210],[675,250],[20,1130],[680,1120],[90,70],[630,70],[280,1210]]){
-  tilePatch(0,0,2,2,x,y,54,54);
+  box(x+9,y+20,18,25,'#65452d');box(x,y+3,38,29,'#1c5232');box(x+5,y-5,28,27,'#347447');box(x+12,y-9,13,15,'#4b8b50');
  }
- // cinco habitaciones, cada una con su suelo y zócalos
+ // Suelos: madera en zonas habitables, baldosa en baño
  tiledFloor(48,157,294,286,'wood');
  tiledFloor(378,157,294,286,'stone');
  tiledFloor(48,517,294,246,'wood');
  tiledFloor(378,517,294,396,'wood');
  tiledFloor(378,967,294,226,'wood');
- // paredes exteriores y divisiones con huecos para puertas
+ // Paredes exteriores e interiores con huecos de puertas
  wallRun(28,130,664,18);wallRun(28,130,18,1090);wallRun(674,130,18,1090);wallRun(28,1210,664,18);
  wallRun(350,148,14,104);wallRun(350,322,14,126);
  wallRun(350,517,14,82);wallRun(350,704,14,59);
  wallRun(48,448,105,14);wallRun(244,448,106,14);
  wallRun(378,448,88,14);wallRun(554,448,118,14);
  wallRun(378,913,92,14);wallRun(550,913,122,14);
- // dormitorio protagonista: cama, mesita, armario, alfombra y lámpara
- tilePatch(0,0,4,4,88,198,144,176);
- tilePatch(0,4,3,3,246,190,82,82);
- tilePatch(3,0,3,2,90,362,112,70);
- tilePatch(10,12,3,3,245,332,80,80);
- // baño: mosaico, bañera, lavabo e inodoro
- for(let yy=164;yy<438;yy+=32)for(let xx=386;xx<658;xx+=32)tile(0,13,xx,yy,32,32);
- tilePatch(17,12,3,3,398,190,94,94);
- tilePatch(20,12,2,3,548,190,64,94);
- tilePatch(22,12,2,2,552,326,64,64);
- // cocina: encimera, fregadero, fogones y módulos inferiores
- tilePatch(0,15,4,3,65,548,128,96);
- tilePatch(4,15,4,3,192,548,128,96);
- tilePatch(8,15,4,3,190,656,128,96);
- tilePatch(12,15,3,3,68,656,96,96);
- // sala: alfombra, sofá, mesa auxiliar, estantería y decoración
- tilePatch(0,8,5,3,408,704,160,96);
- tilePatch(5,8,5,3,464,548,160,96);
- tilePatch(10,8,3,3,498,772,96,96);
- tilePatch(13,8,3,3,612,548,48,96);
- // habitación del progenitor
- tilePatch(0,0,4,4,420,1002,160,160);
- tilePatch(4,0,3,4,602,986,72,128);
- tilePatch(10,12,3,3,596,1120,72,72);
- // marcos de puertas y umbral de entrada
+ // DORMITORIO DEL PROTAGONISTA: una cama, una mesita, un armario
+ rug(78,330,150,90,'#344e79');
+ bed(94,190,116,205,'#344f83');
+ cabinet(258,190,64,88);
+ table(252,330,55,48);lamp(270,335);
+ // BAÑO: una ducha, un lavabo y un inodoro, cada uno separado
+ box(394,178,108,112,'#829b98');box(400,184,96,100,'#b6d0c8');box(406,190,84,88,'#91b7b5');
+ box(405,185,86,5,'#e4e0d2');box(405,278,86,5,'#e4e0d2');
+ sink(555,188);toilet(558,330);
+ // COCINA: una línea de encimera, fregadero, fogones y mesa con cuatro sillas
+ counter(65,545,250);
+ box(88,552,52,31,'#9ebfc0');box(92,556,44,23,'#607d7d');box(109,555,8,8,'#d9e2d7');
+ box(230,552,65,31,'#3d4140');for(let xx of [241,275])for(let yy of [559,574]){box(xx,yy,10,7,'#24282a');box(xx+2,yy+1,6,4,'#a9aaa2')}
+ table(112,660,130,70);
+ chair(95,672,0);chair(260,672,0);chair(150,644,0);chair(205,744,0);
+ // SALA: un sofá, una mesa baja y un mueble de televisión
+ rug(414,720,235,172,'#854b50');
+ sofa(445,552);
+ table(482,760,110,62);
+ dresser(610,550,48,115);
+ box(618,562,32,25,'#1b2930');box(621,565,26,19,'#577783');
+ lamp(628,685);
+ // HABITACIÓN DEL PROGENITOR: una cama doble, mesita y cómoda
+ rug(408,1080,235,105,'#7d454c');
+ bed(425,1000,150,174,'#a94f43');
+ table(592,1010,55,48);lamp(609,1014);
+ dresser(592,1090,64,85);
+ // puertas y umbral de entrada
  door(350,255,true);door(350,610,true);door(155,448,false);door(466,448,false);door(470,913,false);
  box(305,1215,110,18,'#8b6747');box(315,1218,90,10,'#d0ae79');
- // detalles de luz cálida
- X.save();X.globalAlpha=.12;box(82,174,150,230,'#ffe4a1');box(430,545,210,260,'#ffd28a');X.restore();
 }
 function door(x,y,v){box(x,y,v?14:72,v?72:14,'#39271f');box(x+3,y+3,v?8:66,v?66:8,'#a96e40');box(v?x+8:x+56,v?y+54:y+8,5,5,'#f0ca7c')}
 function drawPlayer(){let x=player.x,y=player.y,b=Math.sin(walk*12)*3,s=Math.sin(walk*15)*4;box(x-14,y+12,28,8,'#0006');box(x-11,y-3+s,9,16,'#49342c');box(x+3,y-3-s,9,16,'#49342c');box(x-14,y-27+b,28,29,'#345d8a');box(x-18,y-23+b,5,19,'#e5b38d');box(x+13,y-23+b,5,19,'#e5b38d');box(x-11,y-51+b,22,24,'#e9bd96');box(x-14,y-57+b,28,12,'#30201c');box(x-14,y-49+b,7,8,'#30201c');box(x+7,y-49+b,7,8,'#30201c');box(x-6,y-42+b,3,3,'#30201c');box(x+4,y-42+b,3,3,'#30201c');}
