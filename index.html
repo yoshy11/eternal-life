@@ -1,25 +1,25 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17251e">
-<title>ETERNAL LIFE — Prototipo</title>
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17231d"><title>ETERNAL LIFE</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar"><div><span class="sigil">✦</span><strong>ETERNAL LIFE</strong><small>Un mundo, infinitas vidas</small></div><div id="clock">Día 1 · 08:00</div></header>
+<header class="topbar"><div class="brand"><span>✦</span><div><strong>ETERNAL LIFE</strong><small>El comienzo de una vida</small></div></div><div class="day" id="clock">Día 1 · 08:00</div></header>
 <main>
-<section class="game-wrap">
-  <canvas id="world" width="960" height="600" aria-label="Mundo de Eternal Life"></canvas>
-  <div class="controls"><span>WASD / Flechas: moverte</span><span>E: hablar o interactuar</span><span>Espacio: usar magia</span></div>
-</section>
-<aside class="panel">
-  <section class="card"><h2>Tu vida</h2><div class="hero"><div class="portrait">✧</div><div><strong id="playerName">Aventurero</strong><small id="age">Edad: 18 años</small></div></div><p class="muted">Poder de nacimiento</p><strong id="power">Descubriendo...</strong></section>
-  <section class="card"><h2>Estado</h2><div class="stat"><label>Salud</label><div class="meter"><i id="healthBar"></i></div><b id="healthVal">100</b></div><div class="stat"><label>Energía</label><div class="meter"><i id="energyBar"></i></div><b id="energyVal">100</b></div><div class="stat"><label>Experiencia</label><div class="meter"><i id="xpBar"></i></div><b id="xpVal">0</b></div></section>
-  <section class="card"><h2>Acciones</h2><button id="rest">Descansar 2 horas</button><button id="explore">Explorar (1 hora)</button><button id="magic">Practicar magia</button></section>
-  <section class="card"><h2>Diario</h2><div id="log" aria-live="polite">Has llegado a Villaverde. Tu historia comienza hoy.</div></section>
-</aside>
+  <section class="game">
+    <div class="scene"><canvas id="world" width="1152" height="768" aria-label="Interior de la casa"></canvas><div class="room-name" id="roomName">Habitación</div></div>
+    <div class="touch-controls">
+      <div class="joystick-area"><div id="joystick" class="joystick"><div class="stick"></div></div><span> MOVER </span></div>
+      <div class="magic-controls"><small>PODER MÁGICO</small><button id="magic1" class="magic">✦<span>MAGIA</span></button><button id="magic2" class="magic secondary">✧<span>HABILIDAD</span></button></div>
+    </div>
+    <div class="keyboard-hint">También puedes moverte con WASD o las flechas. Pulsa ESPACIO para usar magia.</div>
+  </section>
+  <aside class="side">
+    <section class="card"><h2>Tu personaje</h2><div class="person"><div class="portrait">✦</div><div><b>Protagonista</b><small>18 años · En casa</small></div></div><div class="muted">Poder con el que naciste</div><strong class="power" id="power">—</strong></section>
+    <section class="card"><h2>Estado</h2><div class="meterline"><span>Salud</span><b id="healthText">100</b><i><em id="healthBar"></em></i></div><div class="meterline"><span>Energía</span><b id="energyText">100</b><i><em id="energyBar"></em></i></div></section>
+    <section class="card note"><h2>Tu hogar</h2><p>Una casa pequeña y humilde. Aquí comienza tu historia.</p><p id="message">Muévete libremente y explora cada habitación.</p></section>
+  </aside>
 </main>
 <script src="game.js"></script>
 </body></html>
