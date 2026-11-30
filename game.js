@@ -6,7 +6,7 @@ const player={x:17.5,y:7.5,r:0.25,speed:3.1,energy:100,health:100};
 const powers=['Llama astral','Raíces vivientes','Rayo azul','Sombra errante','Agua sanadora','Viento veloz','Cristal protector','Pulso eléctrico'];
 const power=powers[Math.floor(Math.random()*powers.length)];
 document.getElementById('power').textContent=power;
-let time=480,day=1,joy={x:0,y:0},keys={},last=performance.now(),messageTimer=0;
+let time=480,day=1,joy={x:0,y:0},keys={},last=performance.now(),messageTimer=0,particles=[],castCooldown=0;
 const rooms=[
  {name:'Habitación del protagonista',x:1,y:1,w:11,h:9,floor:'#967653',accent:'#76583e'},
  {name:'Sala',x:13,y:1,w:10,h:9,floor:'#a17d58',accent:'#785b43'},
@@ -46,6 +46,8 @@ function draw(){
  for(const x of [3,17,29]){box(x,1.05,2,.14,'#4a3328');box(x+.12,1.18,1.76,.12,'#83a7a0')}
  // Puertas visibles en los muros
  for(const [x,y] of [[11.8,4],[23.8,4.5],[5,11.45],[17,11.45],[30,11.45],[11.8,15.5],[23.8,15.5]]){box(x,y,.42,.22,'#b78b54')}
+ // Efectos de magia visibles en el escenario
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.fillRect(p.x*T,p.y*T,Math.max(2,p.size*T),Math.max(2,p.size*T));ctx.globalAlpha=1});
  // Luz suave en casa
  const grd=ctx.createRadialGradient(player.x*T,player.y*T,40,player.x*T,player.y*T,360);grd.addColorStop(0,'#fff2c008');grd.addColorStop(1,'#17150e28');ctx.fillStyle=grd;ctx.fillRect(0,0,canvas.width,canvas.height);
  // Protagonista pixel art
@@ -59,10 +61,10 @@ function collide(x,y){if(x<1.35||y<1.35||x>34.65||y>22.65)return true;
  return obstacles.some(o=>x>o.x-.35&&x<o.x+o.w+.35&&y>o.y-.35&&y<o.y+o.h+.35);
 }
 function setMessage(s){document.getElementById('message').textContent=s;messageTimer=4}
-function cast(which){if(player.energy<8){setMessage('Estás cansado. Necesitas descansar.');return}player.energy=Math.max(0,player.energy-8);const names={ 'Llama astral':'Una pequeña llama mágica ilumina la habitación.','Raíces vivientes':'Unas raíces verdes brotan y se desvanecen.','Rayo azul':'Un destello azul recorre el suelo.','Sombra errante':'Una sombra mágica se mueve a tus pies.','Agua sanadora':'Una esfera de agua brilla en tus manos.','Viento veloz':'Una ráfaga de viento agita la habitación.','Cristal protector':'Un escudo de cristal aparece a tu alrededor.','Pulso eléctrico':'Chispas mágicas iluminan el cuarto.'};setMessage(names[power]||'Tu poder mágico responde.');draw();updateUI()}
+function cast(which){if(castCooldown>0)return;if(player.energy<8){setMessage('Estás cansado. Necesitas descansar.');return}player.energy=Math.max(0,player.energy-8);castCooldown=.35;for(let i=0;i<24;i++){const a=Math.random()*Math.PI*2,s=.7+Math.random()*2;particles.push({x:player.x,y:player.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.7+Math.random()*.5,max:1.2,size:.06+Math.random()*.09,color:['#d5a6ff','#8c6bff','#fff0a6','#75d8ff'][Math.floor(Math.random()*4)]})}const names={ 'Llama astral':'Una pequeña llama mágica ilumina la habitación.','Raíces vivientes':'Unas raíces verdes brotan y se desvanecen.','Rayo azul':'Un destello azul recorre el suelo.','Sombra errante':'Una sombra mágica se mueve a tus pies.','Agua sanadora':'Una esfera de agua brilla en tus manos.','Viento veloz':'Una ráfaga de viento agita la habitación.','Cristal protector':'Un escudo de cristal aparece a tu alrededor.','Pulso eléctrico':'Chispas mágicas iluminan el cuarto.'};setMessage(names[power]||'Tu poder mágico responde.');draw();updateUI()}
 function updateUI(){document.getElementById('healthText').textContent=player.health;document.getElementById('energyText').textContent=Math.round(player.energy);document.getElementById('healthBar').style.width=player.health+'%';document.getElementById('energyBar').style.width=player.energy+'%'}
 function updateClock(dt){time+=dt*1.5;while(time>=1440){time-=1440;day++}const h=String(Math.floor(time/60)).padStart(2,'0'),m=String(Math.floor(time%60)).padStart(2,'0');document.getElementById('clock').textContent='Día '+day+' · '+h+':'+m}
-function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;let dx=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}if(len>.08){const nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;if(!collide(nx,player.y))player.x=nx;if(!collide(player.x,ny))player.y=ny;player.energy=Math.max(0,player.energy-dt*.25);updateClock(dt)}else{player.energy=Math.min(100,player.energy+dt*.18)}if(messageTimer>0)messageTimer-=dt;const room=roomAt();document.getElementById('roomName').textContent=room?room.name:'Pasillo de la casa';updateUI();draw();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;let dx=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}if(len>.08){const nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;if(!collide(nx,player.y))player.x=nx;if(!collide(player.x,ny))player.y=ny;player.energy=Math.max(0,player.energy-dt*.25);updateClock(dt)}else{player.energy=Math.min(100,player.energy+dt*.18)}if(messageTimer>0)messageTimer-=dt;if(castCooldown>0)castCooldown-=dt;particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;p.vx*=.98;p.vy*=.98});const room=roomAt();document.getElementById('roomName').textContent=room?room.name:'Pasillo de la casa';updateUI();draw();requestAnimationFrame(loop)}
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k===' ')cast(1)});document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 const joyEl=document.getElementById('joystick'),stick=joyEl.querySelector('.stick');let pointer=null;
 function joyStart(e){pointer=e.pointerId;joyEl.setPointerCapture(pointer);joyMove(e)}
