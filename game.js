@@ -2,7 +2,7 @@
 const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 ctx.imageSmoothingEnabled=false;
 const T=32,W=36,H=24;
-const player={x:17.5,y:17.5,r:0.25,speed:3.1,energy:100,health:100};
+const player={x:17.5,y:7.5,r:0.25,speed:3.1,energy:100,health:100};
 const powers=['Llama astral','Raíces vivientes','Rayo azul','Sombra errante','Agua sanadora','Viento veloz','Cristal protector','Pulso eléctrico'];
 const power=powers[Math.floor(Math.random()*powers.length)];
 document.getElementById('power').textContent=power;
